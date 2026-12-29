@@ -85,7 +85,7 @@ function Lights() {
       <Env
         intensity={c.envIntensity}
         rotationX={0}
-        rotationY={0}
+        rotationY={180} // keeps the sun in env.hdr behind the character; in front it blows out the skin
         rotationZ={0}
         asBackground={false}
         bgIntensity={0.4}
@@ -129,19 +129,20 @@ function Man2({
     dwell: 0.35,
     parallax: 4,
     parallaxEase: 0.1,
-    mobilePullback: 1.2,
+    mobilePullback: 0.97, // was 1.2; further back shows the cut edge of the bust
     mobileTimelineShift: 0.12,
   }
 
   const eye = {
     enabled: true,
     gain: 3,
-    maxYaw: 15,
-    maxPitch: 8,
+    // Smaller turns than the original (15 / 8 / 45): almond-shaped lids would hide the iris
+    maxYaw: 8,
+    maxPitch: 3.2,
     invertX: false,
     invertY: false,
     smooth: 0.44,
-    crossEye: 45,
+    crossEye: 14,
     crossRadius: 0.25,
   }
 
@@ -158,7 +159,8 @@ function Man2({
     let focusNode: any = null
     clone.traverse((o: any) => {
       if (o.isMesh) {
-        o.castShadow = true
+        // Sticker cards are transparent quads: their shadow would be a visible square on the skin
+        o.castShadow = !/^sticker/i.test(o.name)
         o.receiveShadow = true
       }
       if (o.isCamera) glbCam = o
@@ -473,8 +475,8 @@ function Man2({
     ax /= eyes.length
     ay /= eyes.length
 
-    const mx = mouse.current.x - ax
-    const my = mouse.current.y - ay
+    const mx = THREE.MathUtils.clamp(mouse.current.x - ax, -1, 1)
+    const my = THREE.MathUtils.clamp(mouse.current.y - ay, -1, 1)
     const yawBase = sx * mx * THREE.MathUtils.degToRad(eye.maxYaw) * eye.gain
     const pitch = sy * -my * THREE.MathUtils.degToRad(eye.maxPitch) * eye.gain
 
